@@ -421,7 +421,7 @@ namespace OracleOfDereth
         }
 
         // The item's searchable text: name plus every summary column, as one string.
-        private static string Combined(ItemListRow t) => $"{t.DisplayName} {t.SummaryCol1} {t.SummaryCol2} {t.SummaryCol3} {t.SummaryCol4}";
+        private static string Combined(ItemListRow t) => $"{t.DisplayName} {t.SummaryCol1} {t.SummaryCol2} {t.SummaryCol3} {t.SummaryCol4} {t.Cantrips} {t.Workmanship} {t.Spells}";
 
         // "Doubles": items doubled up on their highest cantrip tier — two or more legendary, OR
         // two or more epic with no legendary, OR two or more major with no epic/legendary. Counts
@@ -604,7 +604,7 @@ namespace OracleOfDereth
         // Paint the given items into the HudList: status/loading icon, item icon, name and
         // the four summary columns, with the id stashed in the (hidden) last column. Takes
         // the "not complete" icon for column 0 and the id of the selected row.
-        public static void Render(HudList list, List<ItemListRow> items, int iconNotComplete, int selectedId, bool showCharacter = false, ItemListRow selectedItem = null)
+        public static void Render(HudList list, List<ItemListRow> items, int iconNotComplete, int selectedId, bool showCharacter = false, ItemListRow selectedItem = null, bool separateColumns = false)
         {
             for (int x = 0; x < items.Count; x++)
             {
@@ -619,8 +619,13 @@ namespace OracleOfDereth
                 SetText(row, 2, item.DisplayName);
                 SetText(row, 3, item.SummaryCol1);
                 SetText(row, 4, item.SummaryCol2);
-                SetText(row, 5, item.SummaryCol3);
-                SetText(row, 6, item.SummaryCol4);
+                SetText(row, 5, separateColumns ? item.TableInfo : item.SummaryCol3);
+                SetText(row, 6, separateColumns ? item.Cantrips : item.SummaryCol4);
+                if (separateColumns)
+                {
+                    SetText(row, 8, item.Workmanship);
+                    SetText(row, 9, item.Spells);
+                }
                 SetText(row, 7, item.Id.ToString());
 
                 // Center the Effect and Info columns; the rest keep their default left alignment.
@@ -628,7 +633,7 @@ namespace OracleOfDereth
                 ((HudStaticText)row[5]).TextAlignment = VirindiViewService.WriteTextFormats.Center;
 
                 bool selected = showCharacter ? ReferenceEquals(item, selectedItem) : item.Id == selectedId && selectedId != 0;
-                SetRowColor(row, selected, loading: !item.IsComplete, showCharacter: showCharacter);
+                SetRowColor(row, selected, loading: !item.IsComplete, showCharacter: showCharacter, separateColumns: separateColumns);
             }
 
             // Trim surplus rows. Nothing to clean up alongside them: AssignImage keeps its
@@ -641,10 +646,11 @@ namespace OracleOfDereth
 
         // Tint the row's text columns (Name..Details): highlighted when selected, dim grey
         // while still loading its appraisal, otherwise the default colour.
-        public static void SetRowColor(HudList.HudListRowAccessor row, bool selected, bool loading, bool showCharacter = false)
+        public static void SetRowColor(HudList.HudListRowAccessor row, bool selected, bool loading, bool showCharacter = false, bool separateColumns = false)
         {
-            for (int col = 2; col <= 6; col++)
+            for (int col = 2; col <= (separateColumns ? 9 : 6); col++)
             {
+                if (col == 7) continue;
                 HudStaticText cell = (HudStaticText)row[col];
                 if (selected) cell.TextColor = MainView.ColorSelected;
                 else if (loading) cell.TextColor = ColorLoading;

@@ -871,6 +871,15 @@ namespace OracleOfDereth
             return string.Join(", ", parts.Distinct(StringComparer.OrdinalIgnoreCase));
         }
 
+        public string GetNonCantripSpellsString()
+        {
+            if (item.SpellCount == 0) return "";
+            var service = CoreManager.Current.Filter<FileService>();
+            return string.Join(", ", item.Spells.Select(id => service.SpellTable.GetById(id)?.Name)
+                .Where(name => !string.IsNullOrEmpty(name) && CantripSortOrder(name) == 5)
+                .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(name => name, StringComparer.OrdinalIgnoreCase));
+        }
+
         private static int CantripSortOrder(string name)
         {
             if (name.StartsWith("Legendary ")) return 0;

@@ -60,7 +60,7 @@ namespace OracleOfDereth
                 parser.ParseFromResource("OracleOfDereth.targetView.xml", out properties, out controls);
 
                 // Display the view
-                view = new VirindiViewService.HudView(properties, controls);
+                view = new VirindiViewService.HudView(properties, controls, SettingsFile.ViewKey("Target"));
                 textStyle.Track(view);
 
                 // Hide from Decal bar

@@ -8,12 +8,12 @@ namespace OracleOfDereth
     // session-only and never come through this class.
     internal static class QuestDataFile
     {
-        public static string ServerPath(string suffix)
+        public static string ServerPath(string suffix, string serverName = null, string directory = null)
         {
-            string root = Path.Combine(
+            string root = Path.Combine(directory ?? Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.Personal),
-                @"Decal Plugins\Oracle of Dereth\quest-history");
-            string server = SafeName(Server.Name).ToLowerInvariant();
+                @"Decal Plugins\Oracle of Dereth"), "quest-history");
+            string server = SafeName(serverName ?? Server.Name).ToLowerInvariant();
             return Path.Combine(root, server + suffix + ".csv");
         }
 

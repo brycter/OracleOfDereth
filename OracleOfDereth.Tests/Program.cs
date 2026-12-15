@@ -52,6 +52,8 @@ internal static class Program
         AssertCantripTiers();
         AssertSettingsRecovery();
         SettingsFileTests.Run();
+        SettingsProfileTests.Run();
+        TradeLoadingTests.Run();
         AssertPartialViewCleanup();
         LifecycleAuditTests.Run();
         AssertItemRefreshScheduling();

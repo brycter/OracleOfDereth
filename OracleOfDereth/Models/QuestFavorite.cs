@@ -10,7 +10,7 @@ namespace OracleOfDereth
     // on every login and rows come and go as quests.csv changes, so the flag is the only stable
     // handle to a row.
     //
-    // Persisted as one ordered CSV per server. The row order is the custom
+    // Persisted as one ordered CSV per character/server profile. The row order is the custom
     // order shown by the # column.
     public static class QuestFavorite
     {
@@ -35,7 +35,7 @@ namespace OracleOfDereth
             if (flags != null) { return flags; }
 
             flags = new List<string>();
-            filePath = QuestDataFile.ServerPath("-favorites");
+            filePath = Path.Combine(SettingsFile.ProfileDirectory, "favorites.csv");
 
             try
             {
@@ -49,7 +49,7 @@ namespace OracleOfDereth
                     foreach (string entry in SettingsFile.GetSetting(SettingKey, "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
                         AddLoaded(entry);
 
-                    if (flags.Count > 0 && Save()) SettingsFile.PutSetting(SettingKey, "");
+                    if (Save()) SettingsFile.PutSetting(SettingKey, "");
                 }
             }
             catch (Exception ex) { Util.Log(ex); }

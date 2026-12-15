@@ -379,6 +379,16 @@ See the ingame ? -> Help screen for a list of commands
 
 This plugin builds against .NET Framework 4.8 and uses VirindiViewService.
 
+### Character settings and item columns
+
+Oracle saves preferences in a separate profile for each character and server under Documents\Decal Plugins\Oracle of Dereth\profiles. Profile folders use a stable identity hash. The settings.xml root records the character and server names. A new profile starts with the previous shared settings and the server's saved favorites, and later changes stay within that profile. The old settings and favorites remain available for rollback.
+
+The main, Target, and Trade windows use separate VVS storage keys for each profile. Their initial layout uses Oracle's defaults. Text presets, Hourly tracked items, quest selections, favorites, column choices, and dragged column widths are saved per profile.
+
+Open **? > Columns > Inventory** or **Trade** to choose Cantrips, Workmanship, and Spells columns. Inventory and Trade have independent choices. Text columns fit the displayed items automatically, while Cantrips starts at a compact width. Drag **<>** to save a custom column width, or click **Fit Columns** to restore automatic widths. Long spell lists can still extend beyond the available view.
+
+Trade retains offered item IDs when the world object has not arrived yet. It starts the existing bounded appraisal pipeline as objects become available, reuses cached appraisals, prioritizes filtered rows, and flushes completed row updates during an open trade.
+
 ### Local build and hot reload
 
 Run `powershell -ExecutionPolicy Bypass -File scripts\Build-Oracle.ps1` from the repository root. The script builds the solution, runs the regression suite, and creates `OracleOfDerethInstaller-2.5.0.0-hotreload.exe`. NSIS is required for packaging; pass `-MakeNsisPath` when it is not on PATH, or use `-SkipInstaller` to build only the binaries.

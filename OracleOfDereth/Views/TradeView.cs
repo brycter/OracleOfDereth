@@ -17,6 +17,8 @@ namespace OracleOfDereth
         readonly VirindiViewService.ControlGroup controls;
         readonly VirindiViewService.HudView view;
         private readonly OracleTextStyle textStyle;
+        private ItemTableLayout tradeColumns;
+        private System.Windows.Forms.Timer tradeScanTimer;
 
         // Icon for the sortable column header (mirrors MainView's constant).
         readonly int IconSort = 0x60011F7;           // Sort Icon
@@ -69,7 +71,7 @@ namespace OracleOfDereth
                 VirindiViewService.XMLParsers.Decal3XMLParser parser = new VirindiViewService.XMLParsers.Decal3XMLParser();
                 parser.ParseFromResource("OracleOfDereth.tradeView.xml", out properties, out controls);
 
-                view = new VirindiViewService.HudView(properties, controls);
+                view = new VirindiViewService.HudView(properties, controls, SettingsFile.ViewKey("Trade"));
                 textStyle.Track(view);
 
 
@@ -163,6 +165,11 @@ namespace OracleOfDereth
                 TradeList = (HudList)view["TradeList"];
                 TradeList.Click += List_Click;
                 TradeList.ClearRows();
+                tradeScanTimer = new System.Windows.Forms.Timer { Interval = 100 };
+                tradeScanTimer.Tick += TradeScanTick;
+                tradeColumns = new ItemTableLayout(view, (HudFixedLayout)view["TradeHeaders"], TradeList, "Trade",
+                    new[] { TradeListSortName, TradeListSortCol1, TradeListSortCol2, TradeListSortCol3, TradeListSortCol4 },
+                    new[] { 2, 3, 4, 5, 6 });
             }
             catch
             {
@@ -179,12 +186,14 @@ namespace OracleOfDereth
             quantityItemId = 0;
             ResetQuantity();
             view.Visible = true;
+            tradeScanTimer?.Start();
             UpdateList();
         }
 
         public void Hide()
         {
             if (view == null) return;
+            tradeScanTimer?.Stop();
             view.Visible = false;
         }
 
@@ -204,6 +213,17 @@ namespace OracleOfDereth
                 Other = TradeFilterOther.Checked,
                 Doubles = TradeFilterDoubles.Checked,
             });
+        }
+
+        private void TradeScanTick(object sender, EventArgs e)
+        {
+            if (!ReferenceEquals(sender, tradeScanTimer) || !Trade.IsOpen) return;
+            try
+            {
+                Trade.ResolveOfferedItems();
+                TradeItems.FlushRefresh();
+            }
+            catch (Exception ex) { Util.Log(ex); }
         }
 
         public void UpdateList()
@@ -232,7 +252,8 @@ namespace OracleOfDereth
             TradeQuantity.Visible = TradeQuantityLabel.Visible = stackable && !Trade.PurchasePending;
 
             // Pass 0 for the column-0 icon: the trade view has no row-delete, so no red circle.
-            ItemListRenderer.Render(TradeList, items, 0, selectedId);
+            ItemListRenderer.Render(TradeList, items, 0, selectedId, separateColumns: true);
+            tradeColumns.Refresh();
 
             // Window title carries who we're trading with and whether it's a CyTrader bot.
             string title = "Trade";
@@ -242,6 +263,7 @@ namespace OracleOfDereth
 
             // Show search errors instead of making an invalid expression look like no matches.
             TradeText.Text = filter.SearchError ?? ItemListRenderer.StatusText("Total Items", TradeItems.Items.Count, items.Count, TradeItems.UnidentifiedCount);
+            if (Trade.PendingOfferCount > 0) TradeText.Text += $" ({Trade.PendingOfferCount} offers loading)";
 
             // One status line: the bot's points list, and (after a check/buy) the quoted price
             // with its MMD equivalent and whether we can afford it.
@@ -444,6 +466,14 @@ namespace OracleOfDereth
 
         public void Dispose()
         {
+            tradeColumns?.Dispose();
+            if (tradeScanTimer != null)
+            {
+                tradeScanTimer.Stop();
+                tradeScanTimer.Tick -= TradeScanTick;
+                tradeScanTimer.Dispose();
+                tradeScanTimer = null;
+            }
             Dispose(true);
             GC.SuppressFinalize(this);
         }

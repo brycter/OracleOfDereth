@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using Decal.Adapter.Wrappers;
 
@@ -36,6 +37,10 @@ namespace OracleOfDereth
         public string SummaryCol2 { get; private set; } = "";
         public string SummaryCol3 { get; private set; } = "";
         public string SummaryCol4 { get; private set; } = "";
+        public string TableInfo { get; private set; } = "";
+        public string Cantrips { get; private set; } = "";
+        public string Workmanship { get; private set; } = "";
+        public string Spells { get; private set; } = "";
         public int SortCol2 { get; private set; } = 0;
         public int SortCol3OD { get; private set; } = 0;     // OD value (Col3 cycle leads with this for weapons)
         public int SortCol3 { get; private set; } = 0;       // total attack modifier (Col3 secondary sort)
@@ -74,6 +79,7 @@ namespace OracleOfDereth
             DisplayName = WithStackCount(Item.Name);
             SummaryCol1 = GetSummaryCol1(info);
             SummaryCol2 = SummaryCol3 = SummaryCol4 = "";
+            TableInfo = Cantrips = Workmanship = Spells = "";
             SortCol2 = SortCol3OD = SortCol3 = SortCol3Melee = SortCol3Work = SortCol4 = 0;
             description = Item.Name + " (details unavailable)";
             SortCategory = GetSortCategory(info);
@@ -92,6 +98,16 @@ namespace OracleOfDereth
             SummaryCol2 = GetSummaryCol2(info);
             SummaryCol3 = GetSummaryCol3(info);
             SummaryCol4 = GetSummaryCol4(info);
+            Cantrips = info.GetCantripsString();
+            Spells = info.GetNonCantripSpellsString();
+            Workmanship = info.IsSalvage
+                ? info.GetSalvageWorkmanshipValue().ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)
+                : info.GetWorkmanshipValue() > 0 ? info.GetWorkmanshipValue().ToString() : "";
+            var spellNames = new HashSet<string>((Cantrips + ", " + Spells).Split(new[] { ", " },
+                StringSplitOptions.RemoveEmptyEntries), StringComparer.OrdinalIgnoreCase);
+            string otherDetails = string.Join(", ", SummaryCol4.Split(new[] { ", " }, StringSplitOptions.RemoveEmptyEntries)
+                .Where(part => !spellNames.Contains(part)));
+            TableInfo = string.Join(" | ", new[] { SummaryCol3, otherDetails }.Where(part => !string.IsNullOrEmpty(part)));
             SortCol2 = 0; // Col2 now shows the imbue string; its sort falls through to SummaryCol2
             SortCol3OD = GetSortInt(info.GetODValue()); // Col3 cycle leads with OD, then the attack/melee mods
             SortCol3 = GetSortInt((int)info.GetTotalAttack());

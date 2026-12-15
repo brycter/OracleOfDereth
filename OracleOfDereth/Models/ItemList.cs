@@ -548,6 +548,11 @@ namespace OracleOfDereth
             RefreshList();
         }
 
+        public void FlushRefresh()
+        {
+            if (refreshPending) MaybeRefresh();
+        }
+
         public void CancelQueue()
         {
             IdentifyQueue.Clear();
@@ -663,13 +668,13 @@ namespace OracleOfDereth
                 case SortType.Col3WorkDescending:
                     return items.OrderBy(t => IsEmpty(t.SummaryCol3)).ThenBy(t => t.SortCategory).ThenByDescending(t => t.SortCol3Work).ThenByDescending(t => t.SummaryCol3).ThenBy(t => t.DisplayName);
                 case SortType.Col4Ascending:
-                    return items.OrderBy(t => IsEmpty(t.SummaryCol4)).ThenBy(t => t.SortCategory).ThenBy(t => t.SortCol4).ThenBy(t => t.SummaryCol4).ThenBy(t => t.DisplayName);
+                    return items.OrderBy(t => IsEmpty(t.Cantrips)).ThenBy(t => t.SortCategory).ThenBy(t => t.SortCol4).ThenBy(t => t.Cantrips).ThenBy(t => t.DisplayName);
                 case SortType.CharacterAscending:
                     return items.OrderBy(t => t.Character).ThenBy(t => t.DisplayName);
                 case SortType.CharacterDescending:
                     return items.OrderByDescending(t => t.Character).ThenBy(t => t.DisplayName);
                 case SortType.Col4Descending:
-                    return items.OrderBy(t => IsEmpty(t.SummaryCol4)).ThenBy(t => t.SortCategory).ThenByDescending(t => t.SortCol4).ThenByDescending(t => t.SummaryCol4).ThenBy(t => t.DisplayName);
+                    return items.OrderBy(t => IsEmpty(t.Cantrips)).ThenBy(t => t.SortCategory).ThenByDescending(t => t.SortCol4).ThenByDescending(t => t.Cantrips).ThenBy(t => t.DisplayName);
             }
             return items;
         }

@@ -83,6 +83,8 @@ namespace OracleOfDereth
         // Ids of items we owned when the trade opened. An item we drag into the trade pane
         // can leave our inventory chain, so a live check can't always tell our own offers from
         // the partner's — this snapshot does.
+        private static readonly HashSet<int> awaitingOffers = new HashSet<int>();
+        public static int PendingOfferCount => awaitingOffers.Count;
         private static readonly HashSet<int> MyItems = new HashSet<int>();
 
         // The last item we price-checked and how many notes (MMDs) its price needs. Add uses
@@ -131,6 +133,7 @@ namespace OracleOfDereth
         public static void Init()
         {
             MyItems.Clear();
+            awaitingOffers.Clear();
             ItemList.Trade?.Clear();
             ResetSession();
         }
@@ -144,6 +147,7 @@ namespace OracleOfDereth
             string partnerName = CoreManager.Current.WorldFilter[partnerId]?.Name ?? "";
 
             SnapshotInventory();
+            awaitingOffers.Clear();
             ItemList.Trade.Clear();
             Set(partnerName, true);
         }
@@ -152,6 +156,7 @@ namespace OracleOfDereth
         public static void End()
         {
             MyItems.Clear();
+            awaitingOffers.Clear();
             ItemList.Trade.Clear();
             ResetSession();
         }
@@ -161,6 +166,7 @@ namespace OracleOfDereth
         public static void Reset()
         {
             quantityReceived.Clear();
+            awaitingOffers.Clear();
             ItemList.Trade.Clear();
             OnChanged?.Invoke();
         }
@@ -169,9 +175,19 @@ namespace OracleOfDereth
         // own offers. When this is the item we're adding, pay for it now (after the bot's reset).
         public static void AddItem(int itemId)
         {
-            if (!IsOpen) return;
+            if (!IsOpen || itemId == 0) return;
             var offered = CoreManager.Current.WorldFilter[itemId];
-            if (offered == null || IsOurs(offered)) return;
+            if (offered == null || string.IsNullOrEmpty(offered.Name))
+            {
+                if (awaitingOffers.Add(itemId)) OnChanged?.Invoke();
+                return;
+            }
+            bool wasAwaiting = awaitingOffers.Remove(itemId);
+            if (IsOurs(offered))
+            {
+                if (wasAwaiting) OnChanged?.Invoke();
+                return;
+            }
 
             ItemList.Trade.AddTradeItem(itemId);
 
@@ -435,8 +451,20 @@ namespace OracleOfDereth
 
         // WorldObject properties can settle just after CreateObject. Retry briefly, then fail
         // closed so an unrelated note stack created later cannot satisfy stale split state.
+        public static void ResolveOfferedItems()
+        {
+            if (!IsOpen || awaitingOffers.Count == 0) return;
+            foreach (int id in awaitingOffers.ToArray()) AddItem(id);
+        }
+
+        public static void ObjectAvailable(int id)
+        {
+            if (awaitingOffers.Contains(id)) AddItem(id);
+        }
+
         public static void Tick()
         {
+            ResolveOfferedItems();
             if ((quantityRequested > 0 || PayNotes > 0) && DateTime.UtcNow > paymentExpires)
             {
                 ClearQuantity();

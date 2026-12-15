@@ -27,12 +27,14 @@
 		<control progid="DecalControls.PushButton" name="TradeExportJson" left="1078" top="3" width="52" height="22" text="JSON"/>
 
 		<control progid="DecalControls.FixedLayout" name="TradeSubfilters" left="0" top="86" width="1135" height="16"/>
-		<control progid="DecalControls.FixedLayout" name="TradeListSortComplete" left="1" top="112" width="16" height="16"/>
-		<control progid="DecalControls.StaticText" name="TradeListSortName" left="34" top="108" width="210" height="17" text="Item Name"/>
-		<control progid="DecalControls.StaticText" name="TradeListSortCol1" left="344" top="108" width="140" height="17" text="Type"/>
-		<control progid="DecalControls.StaticText" name="TradeListSortCol2" left="541" top="108" width="60" height="17" text="Effect"/>
-		<control progid="DecalControls.StaticText" name="TradeListSortCol3" left="716" top="108" width="50" height="17" text="Info"/>
-		<control progid="DecalControls.StaticText" name="TradeListSortCol4" left="840" top="108" width="360" height="17" text="Details"/>
+		<control progid="DecalControls.FixedLayout" name="TradeHeaders" left="0" top="108" width="1920" height="20">
+<control progid="DecalControls.FixedLayout" name="TradeListSortComplete" left="1" top="4" width="16" height="16"/>
+		<control progid="DecalControls.StaticText" name="TradeListSortName" left="34" top="0" width="210" height="17" text="Item Name"/>
+		<control progid="DecalControls.StaticText" name="TradeListSortCol1" left="344" top="0" width="140" height="17" text="Type"/>
+		<control progid="DecalControls.StaticText" name="TradeListSortCol2" left="541" top="0" width="60" height="17" text="Effect"/>
+		<control progid="DecalControls.StaticText" name="TradeListSortCol3" left="716" top="0" width="50" height="17" text="Info"/>
+		<control progid="DecalControls.StaticText" name="TradeListSortCol4" left="840" top="0" width="360" height="17" text="Cantrips"/>
+		</control>
 		<control progid="DecalControls.List" name="TradeList" left="0" top="128" width="1920" height="2000">
 			<column progid="DecalControls.IconColumn" name="Remove" fixedwidth="1" />
 			<column progid="DecalControls.IconColumn" name="Icon" fixedwidth="16" />
@@ -42,6 +44,8 @@
 			<column progid="DecalControls.TextColumn" name="Col3" fixedwidth="195" />
 			<column progid="DecalControls.TextColumn" name="Col4" fixedwidth="2000" />
 			<column progid="DecalControls.TextColumn" name="Id" fixedwidth="1" />
-		</control>
+					<column progid="DecalControls.TextColumn" name="Workmanship" fixedwidth="1" />
+			<column progid="DecalControls.TextColumn" name="Spells" fixedwidth="1" />
+</control>
 	</control>
 </view>

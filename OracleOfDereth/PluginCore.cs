@@ -117,6 +117,8 @@ namespace OracleOfDereth
         {
             try
             {
+                if (!didInit) Init();
+                if (!didInit) return;
                 if(Setting.BuffsRemaining.IsYes) Util.Chat($"{Hud.BuffNowText()}", Util.ColorOrange, "[Oracle of Dereth] ");
                 if(Setting.CheckForUpdates.IsYes) UpdateChecker.Arm();
                 if (Setting.OrderDecalPlugins.IsYes) VVSBar.ArmLoginApply();
@@ -133,6 +135,8 @@ namespace OracleOfDereth
         {
             // CharacterFilter_Login will be called multiple times if the character was already in the world
             if (didInit) return;
+            var character = CoreManager.Current.CharacterFilter;
+            if (string.IsNullOrWhiteSpace(character.Server) || string.IsNullOrWhiteSpace(character.Name)) return;
             try
             {
                 // Initialize Settings
@@ -495,6 +499,7 @@ namespace OracleOfDereth
         {
             FellowshipTracker.Add(e.New);
             Nearby.Add(e.New);
+            Trade.ObjectAvailable(e.New.Id);
             Trade.OnObjectCreated(e.New); // trade the stack split off for an auto-payment
         }
 
@@ -509,6 +514,7 @@ namespace OracleOfDereth
         {
             try
             {
+                Trade.ObjectAvailable(e.Changed.Id);
                 if (e.Change == WorldChangeType.IdentReceived) { ItemList.IdentReceivedAll(e.Changed); }
             }
             catch (Exception ex) { Util.Log(ex); }

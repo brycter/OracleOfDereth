@@ -116,13 +116,15 @@
 						<control progid="DecalControls.PushButton" name="ItemsExportCsv" left="1022" top="3" width="52" height="22" text="CSV"/>
 						<control progid="DecalControls.PushButton" name="ItemsExportJson" left="1078" top="3" width="52" height="22" text="JSON"/>
 						<control progid="DecalControls.FixedLayout" name="ItemsSubfilters" left="0" top="86" width="1135" height="16"/>
-						<control progid="DecalControls.FixedLayout" name="ItemsListSortComplete" left="1" top="112" width="16" height="16"/>
-						<control progid="DecalControls.StaticText" name="ItemsListSortName" left="49" top="108" width="210" height="17" text="Item Name"/>
-						<control progid="DecalControls.StaticText" name="ItemsListSortCol1" left="344" top="108" width="140" height="17" text="Type"/>
-						<control progid="DecalControls.StaticText" name="ItemsListSortCol2" left="541" top="108" width="60" height="17" text="Effect"/>
-						<control progid="DecalControls.StaticText" name="ItemsListSortCol3" left="716" top="108" width="50" height="17" text="Info"/>
-						<control progid="DecalControls.StaticText" name="ItemsListSortCol4" left="840" top="108" width="360" height="17" text="Details"/>
-						<control progid="DecalControls.List" name="ItemsList" left="0" top="128" width="1920" height="2000">
+						<control progid="DecalControls.FixedLayout" name="ItemsHeaders" left="0" top="108" width="1920" height="20">
+<control progid="DecalControls.FixedLayout" name="ItemsListSortComplete" left="1" top="4" width="16" height="16"/>
+						<control progid="DecalControls.StaticText" name="ItemsListSortName" left="49" top="0" width="210" height="17" text="Item Name"/>
+						<control progid="DecalControls.StaticText" name="ItemsListSortCol1" left="344" top="0" width="140" height="17" text="Type"/>
+						<control progid="DecalControls.StaticText" name="ItemsListSortCol2" left="541" top="0" width="60" height="17" text="Effect"/>
+						<control progid="DecalControls.StaticText" name="ItemsListSortCol3" left="716" top="0" width="50" height="17" text="Info"/>
+						<control progid="DecalControls.StaticText" name="ItemsListSortCol4" left="840" top="0" width="360" height="17" text="Cantrips"/>
+						</control>
+		<control progid="DecalControls.List" name="ItemsList" left="0" top="128" width="1920" height="2000">
 							<column progid="DecalControls.IconColumn" name="Remove" fixedwidth="16" />
 							<column progid="DecalControls.IconColumn" name="Icon" fixedwidth="16" />
 							<column progid="DecalControls.TextColumn" name="Name" fixedwidth="288" />
@@ -131,7 +133,9 @@
 							<column progid="DecalControls.TextColumn" name="Col3" fixedwidth="195" />
 							<column progid="DecalControls.TextColumn" name="Col4" fixedwidth="2000" />
 							<column progid="DecalControls.TextColumn" name="Id" fixedwidth="1" />
-						</control>
+									<column progid="DecalControls.TextColumn" name="Workmanship" fixedwidth="1" />
+			<column progid="DecalControls.TextColumn" name="Spells" fixedwidth="1" />
+</control>
 					</control>
 				</page>
 			</control>
@@ -622,7 +626,7 @@
 							<control progid="DecalControls.StaticText" name="VGInventoryListSortCol1" left="488" top="0" width="140" height="17" text="Type"/>
 							<control progid="DecalControls.StaticText" name="VGInventoryListSortCol2" left="685" top="0" width="60" height="17" text="Effect"/>
 							<control progid="DecalControls.StaticText" name="VGInventoryListSortCol3" left="865" top="0" width="50" height="17" text="Info"/>
-							<control progid="DecalControls.StaticText" name="VGInventoryListSortCol4" left="984" top="0" width="360" height="17" text="Details"/>
+							<control progid="DecalControls.StaticText" name="VGInventoryListSortCol4" left="984" top="0" width="360" height="17" text="Cantrips"/>
 						</control>
 						<control progid="DecalControls.List" name="VGInventoryList" left="0" top="125" width="1920" height="2000">
 							<column progid="DecalControls.TextColumn" name="Character" fixedwidth="144" />
@@ -633,7 +637,9 @@
 							<column progid="DecalControls.TextColumn" name="Col3" fixedwidth="120" />
 							<column progid="DecalControls.TextColumn" name="Col4" fixedwidth="240" />
 							<column progid="DecalControls.TextColumn" name="Id" fixedwidth="1" />
-						</control>
+									<column progid="DecalControls.TextColumn" name="Workmanship" fixedwidth="1" />
+			<column progid="DecalControls.TextColumn" name="Spells" fixedwidth="1" />
+</control>
 					</control>
 				</page>
 				<page label="Quests">
@@ -869,6 +875,22 @@
 						</control>
 					</control>
 				</page>
+<page label="Columns"><control progid="DecalControls.Notebook" name="ItemColumnSettingsNotebook">
+<page label="Inventory"><control progid="DecalControls.FixedLayout">
+<control progid="DecalControls.CheckBox" name="InventoryColumnCantrips" left="10" top="10" width="230" height="24" text="Cantrips" />
+<control progid="DecalControls.CheckBox" name="InventoryColumnWorkmanship" left="10" top="40" width="230" height="24" text="Workmanship" />
+<control progid="DecalControls.CheckBox" name="InventoryColumnSpells" left="10" top="70" width="230" height="24" text="Spells" />
+<control progid="DecalControls.PushButton" name="InventoryFitColumns" left="10" top="110" width="140" height="26" text="Fit Columns" />
+<control progid="DecalControls.StaticText" left="10" top="150" width="410" height="45" text="Columns fit item text automatically. Drag &lt;&gt; to set a width. Fit Columns resets your widths." />
+</control></page>
+<page label="Trade"><control progid="DecalControls.FixedLayout">
+<control progid="DecalControls.CheckBox" name="TradeColumnCantrips" left="10" top="10" width="230" height="24" text="Cantrips" />
+<control progid="DecalControls.CheckBox" name="TradeColumnWorkmanship" left="10" top="40" width="230" height="24" text="Workmanship" />
+<control progid="DecalControls.CheckBox" name="TradeColumnSpells" left="10" top="70" width="230" height="24" text="Spells" />
+<control progid="DecalControls.PushButton" name="TradeFitColumns" left="10" top="110" width="140" height="26" text="Fit Columns" />
+<control progid="DecalControls.StaticText" left="10" top="150" width="410" height="45" text="Columns fit item text automatically. Drag &lt;&gt; to set a width. Fit Columns resets your widths." />
+</control></page>
+</control></page>
 			</control>
 		</page>
 	</control>

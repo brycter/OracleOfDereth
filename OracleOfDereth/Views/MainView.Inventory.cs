@@ -40,15 +40,7 @@ namespace OracleOfDereth
         public HudCheckBox VGInventoryFilterOther { get; private set; }
         public HudCheckBox VGInventoryFilterDoubles { get; private set; }
         private HudPictureBox vgInventorySortIcon;
-        private static readonly int[] InventoryResizableColumns = { 0, 2, 3, 4, 5, 6 };
-        private const int InventoryGripWidth = 24;
-        private HudFixedLayout vgInventoryHeaders;
-        private HudStaticText[] vgInventoryHeadersByColumn;
-        private HudStaticText[] vgInventoryColumnGrips;
-        private System.Windows.Forms.Timer vgInventoryResizeTimer;
-        private int vgInventoryResizeColumn;
-        private int vgInventoryResizeStartX;
-        private int vgInventoryResizeStartWidth;
+        private ItemTableLayout vgInventoryColumns;
         public HudStaticText VGInventoryListSortCharacter { get; private set; }
         public HudStaticText VGInventoryListSortName { get; private set; }
         public HudStaticText VGInventoryListSortCol1 { get; private set; }
@@ -171,89 +163,13 @@ namespace OracleOfDereth
 
         private void InitVGInventoryColumnResize()
         {
-            vgInventoryHeaders = (HudFixedLayout)view["VGInventoryHeaders"];
-            vgInventoryHeadersByColumn = new[]
-            {
-                VGInventoryListSortCharacter, VGInventoryListSortName, VGInventoryListSortCol1,
-                VGInventoryListSortCol2, VGInventoryListSortCol3, VGInventoryListSortCol4
-            };
-            VGInventoryListSortCol2.TextAlignment = VirindiViewService.WriteTextFormats.Center;
-            VGInventoryListSortCol3.TextAlignment = VirindiViewService.WriteTextFormats.Center;
-            vgInventoryColumnGrips = new HudStaticText[InventoryResizableColumns.Length];
-            for (int i = 0; i < vgInventoryColumnGrips.Length; i++)
-            {
-                var grip = new HudStaticText { Text = "<>" };
-                grip.MouseEvent += VGInventoryColumnGripMouseEvent;
-                vgInventoryColumnGrips[i] = grip;
-                vgInventoryHeaders.AddControl(grip, new Rectangle(0, 0, InventoryGripWidth, 20));
-            }
-            vgInventoryResizeTimer = new System.Windows.Forms.Timer { Interval = 25 };
-            vgInventoryResizeTimer.Tick += VGInventoryResizeTick;
-            LayoutVGInventoryHeaders();
+            vgInventoryColumns = new ItemTableLayout(view, (HudFixedLayout)view["VGInventoryHeaders"],
+                VGInventoryList, "Inventory", new[] { VGInventoryListSortCharacter, VGInventoryListSortName,
+                    VGInventoryListSortCol1, VGInventoryListSortCol2, VGInventoryListSortCol3, VGInventoryListSortCol4 },
+                new[] { 0, 2, 3, 4, 5, 6 });
         }
 
-        private void DisposeVGInventoryColumnResize()
-        {
-            if (vgInventoryResizeTimer == null)
-                return;
-            vgInventoryResizeTimer.Stop();
-            vgInventoryResizeTimer.Tick -= VGInventoryResizeTick;
-            vgInventoryResizeTimer.Dispose();
-            foreach (var grip in vgInventoryColumnGrips)
-                grip.MouseEvent -= VGInventoryColumnGripMouseEvent;
-        }
-
-        private void VGInventoryColumnGripMouseEvent(object sender, ControlMouseEventArgs e)
-        {
-            if (e.EventType != ControlMouseEventArgs.MouseEventType.MouseDown ||
-                (System.Windows.Forms.Control.MouseButtons & System.Windows.Forms.MouseButtons.Left) == 0)
-                return;
-
-            int header = Array.IndexOf(vgInventoryColumnGrips, sender as HudStaticText);
-            vgInventoryResizeColumn = InventoryResizableColumns[header];
-            vgInventoryResizeStartX = System.Windows.Forms.Cursor.Position.X;
-            vgInventoryResizeStartWidth = VGInventoryList.GetColumnInfo(vgInventoryResizeColumn).Width;
-            vgInventoryResizeTimer.Start();
-        }
-
-        private void VGInventoryResizeTick(object sender, EventArgs e)
-        {
-            int width = vgInventoryResizeStartWidth + System.Windows.Forms.Cursor.Position.X - vgInventoryResizeStartX;
-            int otherWidths = 0;
-            for (int column = 0; column < VGInventoryList.ColumnCount; column++)
-                if (column != vgInventoryResizeColumn)
-                    otherWidths += VGInventoryList.GetColumnInfo(column).Width;
-
-            int spacing = VGInventoryList.WPaddingOuter + VGInventoryList.WPadding * (VGInventoryList.ColumnCount - 1);
-            int maxWidth = vgInventoryHeaders.SavedViewRect.Width - VGInventoryList.ScrollBarWidth - otherWidths - spacing;
-            width = Math.Max(72, Math.Min(width, maxWidth));
-            if (width != VGInventoryList.GetColumnInfo(vgInventoryResizeColumn).Width)
-            {
-                VGInventoryList.SetColumnWidth(vgInventoryResizeColumn, width);
-                LayoutVGInventoryHeaders();
-            }
-
-            if ((System.Windows.Forms.Control.MouseButtons & System.Windows.Forms.MouseButtons.Left) == 0)
-                vgInventoryResizeTimer.Stop();
-        }
-
-        private void LayoutVGInventoryHeaders()
-        {
-            int left = VGInventoryList.WPaddingOuter;
-            for (int i = 0; i < InventoryResizableColumns.Length; i++)
-            {
-                int column = InventoryResizableColumns[i];
-                if (i == 1)
-                    left += VGInventoryList.GetColumnInfo(1).Width + VGInventoryList.WPadding;
-                int width = VGInventoryList.GetColumnInfo(column).Width;
-                int labelInset = i == 0 ? 19 : (column == 4 || column == 5 ? InventoryGripWidth : 0);
-                vgInventoryHeaders.SetControlRect(vgInventoryHeadersByColumn[i],
-                    new Rectangle(left + labelInset, 0, width - labelInset - InventoryGripWidth, 20));
-                vgInventoryHeaders.SetControlRect(vgInventoryColumnGrips[i],
-                    new Rectangle(left + width - InventoryGripWidth, 0, InventoryGripWidth, 20));
-                left += width + VGInventoryList.WPadding;
-            }
-        }
+        private void DisposeVGInventoryColumnResize() => vgInventoryColumns?.Dispose();
 
         private ItemFilter VGInventoryFilter() => vgInventorySubfilters.Apply(new ItemFilter
         {
@@ -367,7 +283,8 @@ namespace OracleOfDereth
         private void UpdateVGInventoryList()
         {
             visibleVGInventory = SavedInventory.List.Items;
-            ItemListRenderer.Render(VGInventoryList, visibleVGInventory, 0, 0, showCharacter: true, selectedItem: selectedVGInventoryItem);
+            ItemListRenderer.Render(VGInventoryList, visibleVGInventory, 0, 0, showCharacter: true, selectedItem: selectedVGInventoryItem, separateColumns: true);
+            vgInventoryColumns.Refresh();
             string status = $"Showing {visibleVGInventory.Count:N0} of {SavedInventory.MatchCount:N0} matches ({SavedInventory.TotalCount:N0} items)";
             if (SavedInventory.MatchCount > VGInventory.ResultLimit) status += " - narrow your filters";
             if (SavedInventory.UnreadableCount > 0) status += " (" + SavedInventory.UnreadableCount + " saved details unavailable)";
@@ -439,9 +356,9 @@ namespace OracleOfDereth
             if (previous != row)
             {
                 if (previous >= 0 && previous < VGInventoryList.RowCount)
-                    ItemListRenderer.SetRowColor(VGInventoryList[previous], false, !visibleVGInventory[previous].IsComplete, showCharacter: true);
+                    ItemListRenderer.SetRowColor(VGInventoryList[previous], false, !visibleVGInventory[previous].IsComplete, showCharacter: true, separateColumns: true);
                 if (row < VGInventoryList.RowCount)
-                    ItemListRenderer.SetRowColor(VGInventoryList[row], true, !visibleVGInventory[row].IsComplete, showCharacter: true);
+                    ItemListRenderer.SetRowColor(VGInventoryList[row], true, !visibleVGInventory[row].IsComplete, showCharacter: true, separateColumns: true);
             }
             selectedVGInventoryItem = visibleVGInventory[row];
             InventorySearchEdited();

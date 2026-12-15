@@ -10,6 +10,7 @@ namespace OracleOfDereth
     partial class MainView
     {
         // The inventory-backed list shown on the Items tab. (TradeView drives ItemList.Trade.)
+        private ItemTableLayout inventoryColumns;
         private ItemList InventoryList => ItemList.Inventory;
 
         // Set while Reset clears all the filter controls, so each control's Change event
@@ -134,10 +135,14 @@ namespace OracleOfDereth
             ItemsList = (HudList)view["ItemsList"];
             ItemsList.Click += ItemsList_Click;
             ItemsList.ClearRows();
+            inventoryColumns = new ItemTableLayout(view, (HudFixedLayout)view["ItemsHeaders"], ItemsList, "Inventory",
+                new[] { ItemsListSortName, ItemsListSortCol1, ItemsListSortCol2, ItemsListSortCol3, ItemsListSortCol4 },
+                new[] { 2, 3, 4, 5, 6 });
         }
 
         private void DisposeItems()
         {
+            inventoryColumns?.Dispose();
             if (InventoryList != null)
             {
                 InventoryList.OnItemsListChanged = null;
@@ -211,7 +216,8 @@ namespace OracleOfDereth
                 items.Select(t => t.Id),
                 InventoryList.Items.Where(filter.MatchesCategory).Select(t => t.Id));
 
-            ItemListRenderer.Render(ItemsList, items, IconNotComplete, Target.CurrentTargetId);
+            ItemListRenderer.Render(ItemsList, items, IconNotComplete, Target.CurrentTargetId, separateColumns: true);
+            inventoryColumns.Refresh();
             ItemsText.Text = filter.SearchError ?? ItemListRenderer.StatusText("Inventory Items", InventoryList.Items.Count, items.Count, InventoryList.UnidentifiedCount);
         }
 

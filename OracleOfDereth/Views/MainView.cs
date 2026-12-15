@@ -89,6 +89,7 @@ namespace OracleOfDereth
             { 5_01, 430 }, // Decal (plugin bar order)
             { 5_02, 350 }, // Settings
             { 5_03, 590 }, // Help
+            { 5_04, 455 }, // Column settings
         };
 
         private Dictionary<int, int> MainViewHeights = new Dictionary<int, int>
@@ -133,6 +134,7 @@ namespace OracleOfDereth
             { 5_01, 545 }, // Decal (plugin bar order) — one row of chrome, like Favorites
             { 5_02, 400 }, // Settings
             { 5_03, 580 }, // Help
+            { 5_04, 455 }, // Column settings
         };
 
         public MainView(OracleTextStyle textStyle)
@@ -145,7 +147,7 @@ namespace OracleOfDereth
                 parser.ParseFromResource("OracleOfDereth.mainView.xml", out properties, out controls);
 
                 // Display the view
-                view = new VirindiViewService.HudView(properties, controls);
+                view = new VirindiViewService.HudView(properties, controls, SettingsFile.ViewKey("Main"));
                 textStyle.Track(view);
 
                 // Make the view resizable. Default max client area is the XML size, which caps
@@ -212,6 +214,7 @@ namespace OracleOfDereth
                 InitLuminance();
                 InitSociety();
                 InitSettings();
+                InitItemColumnSettings();
                 InitHelp();
                 InitDecal();
 
@@ -277,6 +280,7 @@ namespace OracleOfDereth
                 DisposeComponent(DisposeRecalls);
                 DisposeComponent(DisposeLuminance);
                 DisposeComponent(DisposeSociety);
+                DisposeComponent(DisposeItemColumnSettings);
                 DisposeComponent(DisposeSettings);
                 DisposeComponent(DisposeDecal);
                 DisposeComponent(DisposeButtonFlashes);
